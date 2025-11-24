@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8" />
+    <title>Merge Sort Interattivo</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #fff;
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 20px;
+            color: #333;
+        }
+        h2 {
+            text-align: center;
+            color: #1a73e8;
+        }
+        input[type=text] {
+            width: 100%;
+            padding: 12px;
+            font-size: 18px;
+            border-radius: 8px;
+            border: 2px solid #1a73e8;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #1a73e8;
+            border: none;
+            color: white;
+            padding: 14px 20px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #155ab6;
+        }
+        .box {
+            display: inline-block;
+            margin: 5px 6px;
+            padding: 12px 18px;
+            background-color: #e8f0fe;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 20px;
+            min-width: 38px;
+            text-align: center;
+            color: #1a73e8;
+            box-shadow: 0 2px 4px rgba(26, 115, 232, 0.4);
+        }
+        .desc {
+            margin: 12px 0 8px 4px;
+            font-size: 16px;
+            font-style: italic;
+            color: #555;
+        }
+        .step {
+            margin-bottom: 28px;
+            padding: 12px 16px;
+            border-left: 4px solid #1a73e8;
+            background: #f0f6ff;
+            border-radius: 0 12px 12px 0;
+        }
+        #visual {
+            margin-top: 20px;
+            min-height: 150px;
+            border-top: 1px solid #ddd;
+            padding-top: 16px;
+        }
+    </style>
+</head>
+<body>
+    <h2>Visualizzazione Interattiva Merge Sort</h2>
+    <input id="userInput" type="text" placeholder="Inserisci numeri separati da virgola, es: 3,1,6,2,9" />
+    <button onclick="iniziaSort()">Ordina e Visualizza</button>
+
+    <div id="visual"></div>
+
+    <script>
+        let stepCounter;
+        function mostraStep(desc, arrs) {
+            const vis = document.getElementById('visual');
+            const step = document.createElement("div");
+            step.className = "step";
+
+            const d = document.createElement("div");
+            d.className = "desc";
+            d.innerText = `[Passo ${stepCounter++}] ${desc}`;
+            step.appendChild(d);
+
+            for (let arr of arrs) {
+                for (let v of arr) {
+                    let box = document.createElement("span");
+                    box.className = "box";
+                    box.innerText = v;
+                    step.appendChild(box);
+                }
+                let spacer = document.createElement("span");
+                spacer.style.margin = "0 12px";
+                step.appendChild(spacer);
+            }
+            vis.appendChild(step);
+            vis.scrollTop = vis.scrollHeight; 
+        }
+
+        function merge(left, right) {
+            let result = [];
+            let i = 0, j = 0;
+            while (i < left.length && j < right.length) {
+                if (left[i] <= right[j]) {
+                    result.push(left[i++]);
+                } else {
+                    result.push(right[j++]);
+                }
+            }
+            while (i < left.length) result.push(left[i++]);
+            while (j < right.length) result.push(right[j++]);
+            return result;
+        }
+
+        function mergeSort(arr, path="") {
+            if (arr.length < 2) return arr.slice();
+
+            let mid = Math.floor(arr.length / 2);
+            let leftArr = arr.slice(0, mid);
+            let rightArr = arr.slice(mid);
+
+            mostraStep(`${path} Divisione in: [${leftArr}] e [${rightArr}]`, [leftArr, rightArr]);
+
+            let sortedLeft = mergeSort(leftArr, path + "L");
+            let sortedRight = mergeSort(rightArr, path + "R");
+
+            let merged = merge(sortedLeft, sortedRight);
+            mostraStep(`${path} Fusione: [${sortedLeft}] + [${sortedRight}] → [${merged}]`, [merged]);
+            return merged;
+        }
+
+        function iniziaSort() {
+            const input = document.getElementById("userInput").value.trim();
+            const vis = document.getElementById('visual');
+            vis.innerHTML = "";
+            stepCounter = 1;
+
+            if (!input) {
+                alert("Inserisci almeno un numero");
+                return;
+            }
+
+            const arr = input.split(",").map(n => {
+                let val = n.trim();
+                if (val === "" || isNaN(val)) {
+                    alert("Valori non validi, inserisci solo numeri separati da virgola");
+                    throw new Error("Input non valido");
+                }
+                return Number(val);
+            });
+
+            mostraStep("Array iniziale", [arr]);
+            mergeSort(arr);
+        }
+    </script>
+</body>
+</html>
